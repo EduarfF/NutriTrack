@@ -22,44 +22,59 @@ export default auth((req) => {
   const userInfo = req.auth;
 
   const isApiAuthRoute = nextUrl.pathname.startsWith(API_AUTH_PREFIX);
-  const isPublicRoute = publicRoutes.some((route) => route.test(nextUrl.pathname));
-  const isAuthRoute = authRoutes.some((route) => route.test(nextUrl.pathname));
-
-  const response = intlMiddleware(req);
   if (isApiAuthRoute) {
     return undefined;
   }
 
+  // Сначала пропускаем запрос через intlMiddleware для обработки языков
+  const response = intlMiddleware(req);
+
+  // Извлекаем текущий язык из URL (например, /en/... или /uk/...)
+  const pathnameLocale = nextUrl.pathname.split("/")[1];
+  const locale = routing.locales.includes(pathnameLocale as "en" | "uk")
+    ? pathnameLocale
+    : routing.defaultLocale;
+
+  // Очищаем путь от локали для проверки маршрутов в routes.ts
+  const pathnameWithoutLocale = nextUrl.pathname.replace(new RegExp(`^/(${routing.locales.join("|")})`), "") || "/";
+
+  const isPublicRoute = publicRoutes.some((route) => route.test(pathnameWithoutLocale));
+  const isAuthRoute = authRoutes.some((route) => route.test(pathnameWithoutLocale));
+
+  const getLocalizedUrl = (path: string) => {
+    return new URL(`/${locale}${path.startsWith('/') ? path : `/${path}`}`, nextUrl);
+  };
+
   if (isAuthRoute) {
     if (isLoggedIn) {
-      return Response.redirect(new URL(DEFAULT_LOGIN_REDIRECT, nextUrl));
+      return Response.redirect(getLocalizedUrl(DEFAULT_LOGIN_REDIRECT));
     }
     return response;
   }
 
   if (!isLoggedIn && !isPublicRoute) {
-    return Response.redirect(new URL(LOGIN_PAGE_REDIRECT, nextUrl));
+    return Response.redirect(getLocalizedUrl(LOGIN_PAGE_REDIRECT));
   }
 
   if (
     isLoggedIn &&
     !isPublicRoute &&
     !isProfileComplete(userInfo) &&
-    !nextUrl.pathname.endsWith(FILL_PROFILE_REDIRECT)
+    !pathnameWithoutLocale.endsWith(FILL_PROFILE_REDIRECT)
   ) {
-    return Response.redirect(new URL(FILL_PROFILE_REDIRECT, nextUrl));
+    return Response.redirect(getLocalizedUrl(FILL_PROFILE_REDIRECT));
   } else if (
-    nextUrl.pathname.endsWith(FILL_PROFILE_REDIRECT) &&
+    pathnameWithoutLocale.endsWith(FILL_PROFILE_REDIRECT) &&
     isProfileComplete(userInfo)
   ) {
-    return Response.redirect(new URL(DEFAULT_LOGIN_REDIRECT, nextUrl));
+    return Response.redirect(getLocalizedUrl(DEFAULT_LOGIN_REDIRECT));
   }
 
   return response;
 });
 
 export const config = {
-  matcher: ['/((?!.+\\.[\\w]+$|_next).*)', '/', '/(api|trpc)(.*)', '/(uk|en)/:path*'],
+  matcher: ['/((?!api|_next|_vercel|.*\\..*).*)', '/', '/(uk|en)/:path*'],
 };
 
 const isProfileComplete = (session: Session | null) => {
