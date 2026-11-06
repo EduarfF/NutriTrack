@@ -4,53 +4,60 @@ import ResponsiveNav from "@/components/Home/NavBar/ResponsiveNav";
 import { routing } from "@/i18n/routing";
 import type { Metadata } from "next";
 import { SessionProvider } from "next-auth/react";
-import { NextIntlClientProvider, createTranslator } from "next-intl";
-import { getLocale, getMessages } from "next-intl/server";
+import { NextIntlClientProvider } from "next-intl";
+import { getMessages, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Toaster } from "sonner";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const locale = await getLocale();
-  const messages = await getMessages();
-  const t = createTranslator({ locale, messages });
+type Props = {
+  children: React.ReactNode;
+  params: Promise<{ locale: string }>;
+};
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  
+  if (!routing.locales.includes(locale as any)) {
+    return {};
+  }
+
+  // Явно передаем locale в getTranslations — это устраняет ошибку резолвинга конфига
+  const t = await getTranslations({ locale, namespace: "Common" });
 
   return {
-    title: t("Common.title"),
-    description: t("Common.description"),
-  }
+    title: t("title"),
+    description: t("description"),
+  };
 }
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }
 
-export default async function LocaleLayout({
-  children,
-  params
-}: {
-  children: React.ReactNode;
-  params: Promise<{ locale: string }>
-}) {
+export default async function LocaleLayout({ children, params }: Props) {
   const { locale } = await params;
-  const session = await auth();
-  // Ensure that the incoming `locale` is valid
-  if (!routing.locales.includes(locale as never)) {
+
+  // Проверяем валидность локали
+  if (!routing.locales.includes(locale as any)) {
     notFound();
   }
 
-  // Providing all messages to the client
-  // side is the easiest way to get started
-  const messages = await getMessages();
+  const session = await auth();
+  
+  // Явно передаем locale в getMessages
+  const messages = await getMessages({ locale });
 
   return (
     <SessionProvider session={session}>
-      <NextIntlClientProvider messages={messages}>
-        <>
-          <ResponsiveNav />
-          {children}
-          <Toaster />
-          <ScrollToTop />
-        </>
+      <NextIntlClientProvider locale={locale} messages={messages}>
+        <ResponsiveNav />
+        {children}
+        <Toaster />
+        <ScrollToTop />
       </NextIntlClientProvider>
     </SessionProvider>
   );
