@@ -5,7 +5,7 @@ import { routing } from "@/i18n/routing";
 import type { Metadata } from "next";
 import { SessionProvider } from "next-auth/react";
 import { NextIntlClientProvider } from "next-intl";
-import { getMessages, getTranslations } from "next-intl/server";
+import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Toaster } from "sonner";
 
@@ -25,7 +25,7 @@ export async function generateMetadata({
     return {};
   }
 
-  // Явно передаем locale в getTranslations — это устраняет ошибку резолвинга конфига
+  setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "Common" });
 
   return {
@@ -41,14 +41,14 @@ export function generateStaticParams() {
 export default async function LocaleLayout({ children, params }: Props) {
   const { locale } = await params;
 
-  // Проверяем валидность локали
   if (!routing.locales.includes(locale as any)) {
     notFound();
   }
 
+  // Критично для сборки на Vercel (связывает контекст локали для дочерних компонентов)
+  setRequestLocale(locale);
+
   const session = await auth();
-  
-  // Явно передаем locale в getMessages
   const messages = await getMessages({ locale });
 
   return (

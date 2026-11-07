@@ -1,14 +1,17 @@
 import React from "react";
 import Home from "@/components/Home/Home";
+import { setRequestLocale } from "next-intl/server";
 
-const HomePage = () => {
-  return (
-      <Home />
-  );
+type Props = {
+  params: Promise<{ locale: string }>;
 };
 
-export default HomePage;
+export default async function HomePage({ params }: Props) {
+  const { locale } = await params;
+  setRequestLocale(locale);
 
+  return <Home />;
+}
 
 // import { Poppins } from "next/font/google";
 
