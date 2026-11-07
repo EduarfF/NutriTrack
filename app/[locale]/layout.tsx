@@ -3,11 +3,23 @@ import ScrollToTop from "@/components/Helper/ScrollToTop";
 import ResponsiveNav from "@/components/Home/NavBar/ResponsiveNav";
 import { routing } from "@/i18n/routing";
 import type { Metadata } from "next";
+import { Geist, Geist_Mono } from "next/font/google";
 import { SessionProvider } from "next-auth/react";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Toaster } from "sonner";
+import "../globals.css";
+
+const geistSans = Geist({
+  variable: "--font-geist-sans",
+  subsets: ["latin"],
+});
+
+const geistMono = Geist_Mono({
+  variable: "--font-geist-mono",
+  subsets: ["latin"],
+});
 
 type Props = {
   children: React.ReactNode;
@@ -20,7 +32,7 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
   const { locale } = await params;
-  
+
   if (!routing.locales.includes(locale as any)) {
     return {};
   }
@@ -45,20 +57,23 @@ export default async function LocaleLayout({ children, params }: Props) {
     notFound();
   }
 
-  // Критично для сборки на Vercel (связывает контекст локали для дочерних компонентов)
   setRequestLocale(locale);
 
   const session = await auth();
   const messages = await getMessages({ locale });
 
   return (
-    <SessionProvider session={session}>
-      <NextIntlClientProvider locale={locale} messages={messages}>
-        <ResponsiveNav />
-        {children}
-        <Toaster />
-        <ScrollToTop />
-      </NextIntlClientProvider>
-    </SessionProvider>
+    <html lang={locale} className="custom-scrollbar bg-color">
+      <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
+        <SessionProvider session={session}>
+          <NextIntlClientProvider locale={locale} messages={messages}>
+            <ResponsiveNav />
+            {children}
+            <Toaster />
+            <ScrollToTop />
+          </NextIntlClientProvider>
+        </SessionProvider>
+      </body>
+    </html>
   );
 }

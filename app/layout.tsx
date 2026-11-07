@@ -17,21 +17,10 @@ export const metadata: Metadata = {
   description: "We need to write description here",
 };
 
-export default async function RootLayout({
+export default function RootLayout({
   children,
-}: Readonly<{
+}: {
   children: React.ReactNode;
-}>) {
-
-  return (
-    <html lang="en" className="custom-scrollbar bg-color">
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-      >
-        <>
-          {children}
-        </>
-      </body>
-    </html>
-  );
+}) {
+  return children;
 }
