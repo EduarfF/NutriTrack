@@ -25,10 +25,8 @@ const BodyPreview = ({ gender }: BodyPreviewProps) => {
 	}
 
 	React.useEffect(() => {
-		// 1. Smoothly hide the old image before changing
 		setLoaded(false);
 
-		// 2. Wait 200ms before changing the image
 		const timeout = setTimeout(() => {
 			const newImage = getImage();
 			const img = new Image();
@@ -36,9 +34,9 @@ const BodyPreview = ({ gender }: BodyPreviewProps) => {
 
 			img.onload = () => {
 				setImage(newImage);
-				setLoaded(true); // 3. Show the new image smoothly
+				setLoaded(true);
 			};
-		}, 200); // Delay the image change so that the hide animation can work
+		}, 200); 
 
 		return () => clearTimeout(timeout);
 	}, [gender]);

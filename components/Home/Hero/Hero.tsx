@@ -15,18 +15,14 @@ const Hero = () => {
     >
       <div className="flex justify-center pt-[70px] flex-col w-4/5 mx-auto">
         <div className="flex flex-col-reverse md:flex-row items-center gap-12">
-          {/* Text Content */}
           <div>
-            {/* Title */}
             <h3 data-aos="fade-right" data-aos-delay="100" className="text-bg mb-10 text-xl sm:text-4xl font-bold md:leading-[3rem]
             xl:leading-[3.5rem] text-white">
               {t("title")}
             </h3>
-            {/* Description */}
             <p data-aos="fade-left" data-aos-delay="200" className="mb-10 md:text-lg">
               {t("description")}
             </p>
-            {/* Button */}
             <div className="text-center md:text-left mb-10 md:mb-0">
               <LoginButton>
                 <Button
@@ -41,7 +37,6 @@ const Hero = () => {
             </div>
 
           </div>
-          {/* Image content */}
           <div
             data-aos="zoom-in"
             data-aos-delay="400"

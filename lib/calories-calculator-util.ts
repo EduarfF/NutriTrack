@@ -12,22 +12,18 @@ export const calculateCalories = ({
 }: CalorieCalculatorInput): CalorieObject => {
     const age = getAgeFromBirthDate(birthDate);
 
-    // BMR calculation (Mifflin-St Jeor Formula)
     const bmr =
         gender === "male"
             ? 10 * weight + 6.25 * height - 5 * age + 5
             : 10 * weight + 6.25 * height - 5 * age - 161;
 
-    // Total Daily Energy Expenditure (TDEE)
     let tdee = bmr * activityLevel;
 
-    // Adjust for goal
-    if (goal === "lose") tdee -= 500; // Deficit for weight loss
-    if (goal === "gain") tdee += 500; // Surplus for weight gain
+    if (goal === "lose") tdee -= 500;
+    if (goal === "gain") tdee += 500; 
 
-    // Macronutrients calculation
-    const proteins = weight * 1.5; // 1.5g per kg
-    const fats = (tdee * 0.25) / 9; // 25% of calories from fat
+    const proteins = weight * 1.5; 
+    const fats = (tdee * 0.25) / 9; 
     const remainingCalories = tdee - proteins * 4 - fats * 9;
     const carbohydrates = remainingCalories / 4;
 

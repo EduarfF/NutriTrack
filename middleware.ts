@@ -26,16 +26,13 @@ export default auth((req) => {
     return undefined;
   }
 
-  // Сначала пропускаем запрос через intlMiddleware для обработки языков
   const response = intlMiddleware(req);
 
-  // Извлекаем текущий язык из URL (например, /en/... или /uk/...)
   const pathnameLocale = nextUrl.pathname.split("/")[1];
   const locale = routing.locales.includes(pathnameLocale as "en" | "uk")
     ? pathnameLocale
     : routing.defaultLocale;
 
-  // Очищаем путь от локали для проверки маршрутов в routes.ts
   const pathnameWithoutLocale = nextUrl.pathname.replace(new RegExp(`^/(${routing.locales.join("|")})`), "") || "/";
 
   const isPublicRoute = publicRoutes.some((route) => route.test(pathnameWithoutLocale));

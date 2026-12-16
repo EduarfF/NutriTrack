@@ -15,7 +15,6 @@ const ExpandableText: React.FC<ExpandableTextProps> = ({ text, defaultExpanded =
 
     return (
         <div className="relative w-full">
-            {/* Text */}
             <div
                 className={cn(
                     "relative overflow-hidden transition-all duration-300",
@@ -27,7 +26,6 @@ const ExpandableText: React.FC<ExpandableTextProps> = ({ text, defaultExpanded =
                 {text}
             </div>
 
-            {/* Read More / Read Less */}
             {!expanded && <Button
                 className="absolute -bottom-3 left-1/2 -translate-x-1/2"
                 size="icon"

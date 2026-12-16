@@ -34,7 +34,6 @@ const About = () => {
     <div id="about" className="pt-16 pb-16 bg-blue-100">
       <SectionHeading>{t("title")}</SectionHeading>
       <div className="w-[80%] mx-auto flex flex-col lg:flex-row gap-8 items-center mt-20">
-        {/* Text Content */}
         <div data-aos="fade-left" data-aos-anchor-placement="top-center" >
           <h3 className="text-bg text-xl sm:text-4xl font-bold">
             {t("subTitle")}
@@ -53,7 +52,6 @@ const About = () => {
             ))}
           </div>
         </div>
-        {/* Image Slider */}
         <div
           data-aos="zoom-in"
           data-aos-anchor-placement="top-center"

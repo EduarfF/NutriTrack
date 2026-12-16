@@ -43,7 +43,7 @@ const CircularProgress = ({ value, color, progressName, label, icon: Icon, size 
                         innerRadius="80%"
                         outerRadius="100%"
                         barSize={12}
-                        data={backgroundData} // Background
+                        data={backgroundData}
                         startAngle={90}
                         endAngle={-270}
                     >

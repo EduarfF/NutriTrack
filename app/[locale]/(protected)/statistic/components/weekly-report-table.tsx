@@ -166,7 +166,6 @@ export default function WeeklyReportTable() {
           <CardDescription>{format(new Date(), "dd.MM.yyyy")}</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col items-center justify-center p-4 flex-1">
-          {/* График */}
           <div className="w-full h-[180px]">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>

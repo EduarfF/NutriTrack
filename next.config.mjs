@@ -24,7 +24,6 @@ const nextConfig = {
   typescript: {
     ignoreBuildErrors: true,
   },
-  // Принудительно регистрируем алиас для Webpack (стандартный сборщик Vercel)
   webpack: (config) => {
     config.resolve.alias["next-intl/config"] = path.resolve(
       __dirname,
@@ -32,7 +31,6 @@ const nextConfig = {
     );
     return config;
   },
-  // Алиас для Turbopack (если сборка идет с флагом --turbo)
   turbopack: {
     resolveAlias: {
       "next-intl/config": "./i18n/request.ts",
